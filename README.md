@@ -7,10 +7,12 @@ Instala e configura as máquinas da equipe com um comando só, e tem um menu de 
 **Windows**: abra o **PowerShell** (botão direito no Iniciar › Terminal (Admin) ou Windows PowerShell (Admin)) e cole:
 
 ```
-irm https://raw.githubusercontent.com/kit-signer/kit/main/instalar.ps1 | Out-String | iex
+[Net.ServicePointManager]::SecurityProtocol = 'Tls12'; irm https://raw.githubusercontent.com/kit-signer/kit/main/instalar.ps1 | Out-String | iex
 ```
 
 Use o PowerShell, não o CMD. Rodar pelo CMD exige `powershell -c "..."`, e o Microsoft Defender bloqueia esse formato como trojan (`Trojan:Win32/Commando`), mesmo o script sendo inofensivo. Se abrir sem ser administrador, o kit pede a permissão sozinho.
+
+O começo do comando (`SecurityProtocol = 'Tls12'`) é para o Windows 10 mais antigo: sem ele, o PowerShell 5.1 tenta uma versão de TLS que o GitHub não aceita e dá o erro "Não foi possível criar um canal seguro para SSL/TLS". Se aparecer "bash não é reconhecido", foi colado o comando do Mac.
 
 **Mac** (Terminal: Cmd+Espaço, digite "Terminal", Enter):
 
