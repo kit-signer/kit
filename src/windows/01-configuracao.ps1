@@ -65,11 +65,13 @@ $InstaladoresKit = @(
        Busca = "PJeOffice"; Sha256 = "8237999eff5313607daf53558b4a0b8f3aba4da670c6438ee34eb25120b45bc4" },
     @{ Nome = "SafeNet (token)";    Versao = "10.7";    Arquivo = "safenet.msi";   Argumentos = "/qn /norestart";
        Busca = "SafeNet Authentication Client"; Sha256 = "a998da33cab2d70675d5de9a8a114f870f643dba1f676f9586b263030c395e12" },
-    # No fim, o SafeSign abre a janela "Instalador Firefox": pode clicar em Fechar (o kit ja configura
-    # o token no Firefox). Pular essa janela com REMOVE=Firefox NAO funciona no 3.0.124: ele diz que
-    # instalou e nao instala nada.
+    # No fim, o SafeSign abre a janela "Instalador Firefox", que nao e necessaria (o kit ja configura
+    # o token no Firefox). FecharJanela = o kit fecha essa janela sozinho assim que ela aparece, como
+    # se alguem clicasse em Fechar, para a instalacao nao ficar parada esperando.
+    # Pular essa janela com REMOVE=Firefox NAO funciona no 3.0.124: ele diz que instalou e nao instala nada.
     @{ Nome = "Driver do token GD"; Versao = "3.0.124"; Arquivo = "safesign.exe";  Argumentos = '/s /v"/qn /norestart"';
-       Busca = "SafeSign"; Sha256 = "0dad976c832526f494f665661fb8b47a93c5f9b969bc9b7d5496d6dd87ae6dfe" }
+       Busca = "SafeSign"; Sha256 = "0dad976c832526f494f665661fb8b47a93c5f9b969bc9b7d5496d6dd87ae6dfe";
+       FecharJanela = "Instalador Firefox" }
 )
 
 # Tipos de token reconhecidos no cabecalho, pelo aparelho USB conectado.

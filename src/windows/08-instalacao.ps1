@@ -31,7 +31,7 @@ function Instalar-Windows {
         $arquivo = Obter-Arquivo $p.Arquivo $p.Sha256
         if (-not $arquivo) { continue }
         Write-Host "Instalando $($p.Nome) $($p.Versao)..."
-        $codigo = Executar-Instalador $arquivo $p.Argumentos
+        $codigo = Executar-Instalador $arquivo $p.Argumentos $p.FecharJanela
         if ($null -eq $codigo) {
             Write-Host "  O instalador passou de $MinutosLimite minutos sem terminar. Seguindo para o proximo." -ForegroundColor Yellow
         } elseif ($codigo -notin 0, 3010) {

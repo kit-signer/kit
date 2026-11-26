@@ -65,11 +65,13 @@ $InstaladoresKit = @(
        Busca = "PJeOffice"; Sha256 = "8237999eff5313607daf53558b4a0b8f3aba4da670c6438ee34eb25120b45bc4" },
     @{ Nome = "SafeNet (token)";    Versao = "10.7";    Arquivo = "safenet.msi";   Argumentos = "/qn /norestart";
        Busca = "SafeNet Authentication Client"; Sha256 = "a998da33cab2d70675d5de9a8a114f870f643dba1f676f9586b263030c395e12" },
-    # No fim, o SafeSign abre a janela "Instalador Firefox": pode clicar em Fechar (o kit ja configura
-    # o token no Firefox). Pular essa janela com REMOVE=Firefox NAO funciona no 3.0.124: ele diz que
-    # instalou e nao instala nada.
+    # No fim, o SafeSign abre a janela "Instalador Firefox", que nao e necessaria (o kit ja configura
+    # o token no Firefox). FecharJanela = o kit fecha essa janela sozinho assim que ela aparece, como
+    # se alguem clicasse em Fechar, para a instalacao nao ficar parada esperando.
+    # Pular essa janela com REMOVE=Firefox NAO funciona no 3.0.124: ele diz que instalou e nao instala nada.
     @{ Nome = "Driver do token GD"; Versao = "3.0.124"; Arquivo = "safesign.exe";  Argumentos = '/s /v"/qn /norestart"';
-       Busca = "SafeSign"; Sha256 = "0dad976c832526f494f665661fb8b47a93c5f9b969bc9b7d5496d6dd87ae6dfe" }
+       Busca = "SafeSign"; Sha256 = "0dad976c832526f494f665661fb8b47a93c5f9b969bc9b7d5496d6dd87ae6dfe";
+       FecharJanela = "Instalador Firefox" }
 )
 
 # Tipos de token reconhecidos no cabecalho, pelo aparelho USB conectado.
@@ -444,8 +446,12 @@ function Obter-Arquivo($arquivo, $sha256) {
 # instalador abrir. O PJeOffice abre sozinho no fim da instalacao e fica em segundo
 # plano, e o -Wait travava a instalacao ate alguem fechar o PJeOffice.
 # Devolve o codigo de saida, ou $null se passar do tempo limite.
+#   $fecharJanela = trecho do titulo de uma janela que o instalador abre e que nao e
+#                   necessaria (ex.: "Instalador Firefox" do SafeSign). Enquanto espera,
+#                   o kit fecha essa janela sozinho, como se alguem clicasse em Fechar.
 $MinutosLimite = 20
-function Executar-Instalador($arquivo, $argumentos) {
+function Executar-Instalador($arquivo, $argumentos, $fecharJanela = $null) {
+    $inicio = Get-Date
     if ($arquivo -like "*.msi") {
         $proc = Start-Process msiexec.exe -ArgumentList "/i `"$arquivo`" $argumentos" -PassThru
     } elseif ($argumentos) {
@@ -454,8 +460,34 @@ function Executar-Instalador($arquivo, $argumentos) {
         $proc = Start-Process $arquivo -PassThru
     }
     $null = $proc.Handle   # sem isso o PowerShell 5.1 as vezes perde o codigo de saida
-    if (-not $proc.WaitForExit($MinutosLimite * 60 * 1000)) { return $null }
+    $limite = $inicio.AddMinutes($MinutosLimite)
+    $avisou = $false
+    # Espera em passos de 2 segundos para poder olhar as janelas no meio do caminho
+    while (-not $proc.WaitForExit(2000)) {
+        if ((Get-Date) -gt $limite) { return $null }
+        if ($fecharJanela -and (Fechar-JanelaDoInstalador $fecharJanela $inicio) -and -not $avisou) {
+            Write-Host "  Janela '$fecharJanela' fechada automaticamente (o kit ja configura o Firefox)." -ForegroundColor DarkGray
+            $avisou = $true
+        }
+    }
     return $proc.ExitCode
+}
+
+# Fecha (como o botao Fechar/X) as janelas cujo titulo contem $titulo e que foram abertas
+# depois de $desde. Nao mata o processo: matar no meio poderia desfazer a instalacao.
+# Ignora os navegadores, para nunca fechar uma aba que por acaso tenha esse titulo.
+# Devolve $true se pediu para fechar alguma janela.
+function Fechar-JanelaDoInstalador($titulo, $desde) {
+    $fechou = $false
+    $janelas = Get-Process -ErrorAction SilentlyContinue | Where-Object {
+        $_.MainWindowHandle -ne 0 -and $_.MainWindowTitle -like "*$titulo*" -and
+        $_.ProcessName -notmatch '^(firefox|chrome|msedge)$'
+    }
+    foreach ($j in $janelas) {
+        try { if ($j.StartTime -lt $desde) { continue } } catch { continue }
+        if ($j.CloseMainWindow()) { $fechou = $true }
+    }
+    return $fechou
 }
 
 function Add-ListaForcada($chave, $valor) {
@@ -1102,7 +1134,7 @@ function Instalar-Windows {
         $arquivo = Obter-Arquivo $p.Arquivo $p.Sha256
         if (-not $arquivo) { continue }
         Write-Host "Instalando $($p.Nome) $($p.Versao)..."
-        $codigo = Executar-Instalador $arquivo $p.Argumentos
+        $codigo = Executar-Instalador $arquivo $p.Argumentos $p.FecharJanela
         if ($null -eq $codigo) {
             Write-Host "  O instalador passou de $MinutosLimite minutos sem terminar. Seguindo para o proximo." -ForegroundColor Yellow
         } elseif ($codigo -notin 0, 3010) {

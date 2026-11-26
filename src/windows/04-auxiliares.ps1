@@ -47,8 +47,12 @@ function Obter-Arquivo($arquivo, $sha256) {
 # instalador abrir. O PJeOffice abre sozinho no fim da instalacao e fica em segundo
 # plano, e o -Wait travava a instalacao ate alguem fechar o PJeOffice.
 # Devolve o codigo de saida, ou $null se passar do tempo limite.
+#   $fecharJanela = trecho do titulo de uma janela que o instalador abre e que nao e
+#                   necessaria (ex.: "Instalador Firefox" do SafeSign). Enquanto espera,
+#                   o kit fecha essa janela sozinho, como se alguem clicasse em Fechar.
 $MinutosLimite = 20
-function Executar-Instalador($arquivo, $argumentos) {
+function Executar-Instalador($arquivo, $argumentos, $fecharJanela = $null) {
+    $inicio = Get-Date
     if ($arquivo -like "*.msi") {
         $proc = Start-Process msiexec.exe -ArgumentList "/i `"$arquivo`" $argumentos" -PassThru
     } elseif ($argumentos) {
@@ -57,8 +61,34 @@ function Executar-Instalador($arquivo, $argumentos) {
         $proc = Start-Process $arquivo -PassThru
     }
     $null = $proc.Handle   # sem isso o PowerShell 5.1 as vezes perde o codigo de saida
-    if (-not $proc.WaitForExit($MinutosLimite * 60 * 1000)) { return $null }
+    $limite = $inicio.AddMinutes($MinutosLimite)
+    $avisou = $false
+    # Espera em passos de 2 segundos para poder olhar as janelas no meio do caminho
+    while (-not $proc.WaitForExit(2000)) {
+        if ((Get-Date) -gt $limite) { return $null }
+        if ($fecharJanela -and (Fechar-JanelaDoInstalador $fecharJanela $inicio) -and -not $avisou) {
+            Write-Host "  Janela '$fecharJanela' fechada automaticamente (o kit ja configura o Firefox)." -ForegroundColor DarkGray
+            $avisou = $true
+        }
+    }
     return $proc.ExitCode
+}
+
+# Fecha (como o botao Fechar/X) as janelas cujo titulo contem $titulo e que foram abertas
+# depois de $desde. Nao mata o processo: matar no meio poderia desfazer a instalacao.
+# Ignora os navegadores, para nunca fechar uma aba que por acaso tenha esse titulo.
+# Devolve $true se pediu para fechar alguma janela.
+function Fechar-JanelaDoInstalador($titulo, $desde) {
+    $fechou = $false
+    $janelas = Get-Process -ErrorAction SilentlyContinue | Where-Object {
+        $_.MainWindowHandle -ne 0 -and $_.MainWindowTitle -like "*$titulo*" -and
+        $_.ProcessName -notmatch '^(firefox|chrome|msedge)$'
+    }
+    foreach ($j in $janelas) {
+        try { if ($j.StartTime -lt $desde) { continue } } catch { continue }
+        if ($j.CloseMainWindow()) { $fechou = $true }
+    }
+    return $fechou
 }
 
 function Add-ListaForcada($chave, $valor) {
