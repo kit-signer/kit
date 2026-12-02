@@ -27,11 +27,17 @@ function Perfil-UsuarioTela {
         }
         if ($u) {
             $sid = (New-Object Security.Principal.NTAccount($u)).Translate([Security.Principal.SecurityIdentifier]).Value
-            $p = (Get-CimInstance Win32_UserProfile | Where-Object { $_.SID -eq $sid }).LocalPath
-            if ($p) { return $p }
+            # Pode haver mais de um registro para o mesmo SID (perfil corrompido/.bak).
+            # Fica com UM caminho so: o perfil carregado, depois o usado mais recentemente.
+            # (Se voltasse uma lista, os caminhos montados com ela ficariam invalidos.)
+            $p = Get-CimInstance Win32_UserProfile |
+                Where-Object { $_.SID -eq $sid -and $_.LocalPath -and (Test-Path $_.LocalPath) } |
+                Sort-Object @{ E = { $_.Loaded }; Descending = $true }, @{ E = { $_.LastUseTime }; Descending = $true } |
+                Select-Object -First 1 -ExpandProperty LocalPath
+            if ($p) { return [string]$p }
         }
     } catch { }
-    return $env:USERPROFILE
+    return [string]$env:USERPROFILE
 }
 
 function Fechar-Navegadores {
