@@ -298,6 +298,50 @@ function Mostrar-ToucaNatal([datetime]$hoje = (Get-Date)) {
     Write-Host "    (_______)" -ForegroundColor White
 }
 
+# Fogos de Ano Novo: animacao de uns 4 segundos ao abrir o kit, de 29/dez a 6/jan.
+# Qualquer tecla pula. Se a janela nao deixar animar, o kit so segue para o menu.
+# Cada fogo = coluna, linha, quadro em que sobe, cor. Pontos da explosao em decimos.
+function Mostrar-FogosAnoNovo([datetime]$hoje = (Get-Date)) {
+    $fimDoAno = $hoje.Month -eq 12 -and $hoje.Day -ge 29
+    if (-not ($fimDoAno -or ($hoje.Month -eq 1 -and $hoje.Day -le 6))) { return }
+    $ano = $(if ($fimDoAno) { $hoje.Year + 1 } else { $hoje.Year })
+    $fogos = @(@(14, 7, 0, "Red"), @(48, 6, 3, "Yellow"), @(31, 8, 7, "Cyan"), @(55, 8, 11, "Magenta"), @(11, 6, 14, "Green"), @(33, 6, 18, "Yellow"))
+    $pontos = @(@(20, 0), @(17, 5), @(10, 9), @(0, 10), @(-10, 9), @(-17, 5), @(-20, 0), @(-17, -5), @(-10, -9), @(0, -10), @(10, -9), @(17, -5))
+    $marcas = "@", "*", "*", "+", "o", "."
+    try {
+        if ([Console]::WindowHeight -lt 20 -or [Console]::WindowWidth -lt 66) { return }
+        Clear-Host
+        [Console]::CursorVisible = $false
+        [Console]::SetCursorPosition(25, 17)
+        Write-Host "FELIZ ANO NOVO!  $ano" -ForegroundColor White -NoNewline
+        $antes = @()
+        for ($q = 0; $q -lt 30; $q++) {
+            if ([Console]::KeyAvailable) { [void][Console]::ReadKey($true); break }
+            $quadro = @()
+            foreach ($f in $fogos) {
+                $cx, $cy, $ini, $cor = $f
+                $t = $q - $ini
+                if ($t -lt 0) { continue }
+                $y = 16 - $t * 2
+                if ($y -gt $cy) { $quadro += , @($cx, $y, "|", $cor); continue }   # subindo
+                $r = $t - [int][Math]::Truncate((16 - $cy + 1) / 2)
+                if ($r -gt 5) { continue }
+                foreach ($p in $pontos) {                                          # estourando
+                    $quadro += , @(($cx + [int][Math]::Truncate($p[0] * $r / 10)), ($cy + [int][Math]::Truncate($p[1] * $r / 10)), $marcas[$r], $cor)
+                    if ($r -ge 3) { $quadro += , @(($cx + [int][Math]::Truncate($p[0] * ($r - 2) / 10)), ($cy + [int][Math]::Truncate($p[1] * ($r - 2) / 10)), ".", "White") }
+                }
+            }
+            foreach ($c in $antes) { [Console]::SetCursorPosition($c[0] - 1, $c[1] - 1); [Console]::Write(" ") }
+            foreach ($c in $quadro) { [Console]::SetCursorPosition($c[0] - 1, $c[1] - 1); Write-Host $c[2] -ForegroundColor $c[3] -NoNewline }
+            $antes = $quadro
+            Start-Sleep -Milliseconds 90
+        }
+        foreach ($c in $antes) { [Console]::SetCursorPosition($c[0] - 1, $c[1] - 1); [Console]::Write(" ") }
+        Start-Sleep -Milliseconds 500
+    } catch { }
+    finally { try { [Console]::CursorVisible = $true } catch { } }
+}
+
 function Mostrar-Cabecalho {
     Clear-Host
     $Host.UI.RawUI.WindowTitle = "$Empresa - Kit de TI"
@@ -1831,6 +1875,7 @@ function Menu-Correcoes {
 # =========================== MENU ====================================
 
 # O kit abre direto neste menu: o comando do Windows (irm) so roda em Windows.
+Mostrar-FogosAnoNovo
 while ($true) {
     Mostrar-Cabecalho
     Write-Host "   WINDOWS" -ForegroundColor Cyan

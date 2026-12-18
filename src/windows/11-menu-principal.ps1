@@ -1,6 +1,7 @@
 # =========================== MENU ====================================
 
 # O kit abre direto neste menu: o comando do Windows (irm) so roda em Windows.
+Mostrar-FogosAnoNovo
 while ($true) {
     Mostrar-Cabecalho
     Write-Host "   WINDOWS" -ForegroundColor Cyan

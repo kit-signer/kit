@@ -1,6 +1,7 @@
 # =========================== MENU ====================================
 
 # O kit abre direto neste menu: o comando do Mac (curl) so roda em Mac.
+fogos_ano_novo
 while true; do
   cabecalho
   echo "${CIANO}   MAC${FIM}"; echo
