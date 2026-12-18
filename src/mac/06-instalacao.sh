@@ -85,31 +85,3 @@ instalar_com_log() {
   echo "Log salvo em: $log"
 }
 
-mostrar_comando_windows() {
-  echo
-  echo "${CIANO}   Este kit esta aberto num Mac. Para configurar um Windows, abra o${FIM}"
-  echo "${CIANO}   PowerShell como administrador (nao o CMD) no Windows e cole:${FIM}"
-  echo
-  echo "   irm $URL_SCRIPT_WIN | Out-String | iex"
-  echo
-}
-
-# Opcoes do Mac (so aparecem depois de escolher Mac na primeira tela)
-menu_mac() {
-  while true; do
-    cabecalho
-    echo "${CIANO}   MAC${FIM}"; echo
-    echo "   [1] Instalar programas"
-    echo "   [2] Correcao de erros"
-    echo "   [3] Adicionar favoritos nos navegadores"
-    echo "   [0] Voltar"; echo
-    case "$(ler_opcao 1 2 3 0)" in
-      1) instalar_com_log; pausar ;;
-      2) menu_correcoes ;;
-      3) menu_favoritos ;;
-      0) return ;;
-    esac
-  done
-}
-
-

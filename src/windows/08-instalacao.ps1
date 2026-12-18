@@ -194,34 +194,3 @@ function Baixar-DoFabricante($url, $arquivo, $assinante) {
     return $null
 }
 
-function Mostrar-ComandoMac {
-    Write-Host ""
-    Write-Host "   Este kit esta aberto num Windows. Para configurar um Mac," -ForegroundColor Cyan
-    Write-Host "   abra o Terminal no Mac (Cmd+Espaco, digite Terminal) e cole:" -ForegroundColor Cyan
-    Write-Host ""
-    Write-Host "   curl -fsSL $UrlScriptMac | bash" -ForegroundColor White
-    Write-Host ""
-}
-
-# Opcoes do Windows (so aparecem depois de escolher Windows na primeira tela)
-function Menu-Windows {
-    while ($true) {
-        Mostrar-Cabecalho
-        Write-Host "   WINDOWS" -ForegroundColor Cyan
-        Write-Host ""
-        Write-Host "   [1] Instalar programas"
-        Write-Host "   [2] Correcao de erros"
-        Write-Host "   [3] Desinstalar programas"
-        Write-Host "   [4] Adicionar favoritos nos navegadores"
-        Write-Host "   [0] Voltar"
-        Write-Host ""
-        switch (Ler-Opcao @("1", "2", "3", "4", "0")) {
-            "1" { Instalar-Windows; $script:CacheToken = $null; Pausar }
-            "2" { Menu-Correcoes }
-            "3" { Menu-Desinstalar; $script:CacheToken = $null }
-            "4" { Menu-Favoritos }
-            "0" { return }
-        }
-    }
-}
-

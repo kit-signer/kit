@@ -28,7 +28,7 @@ Vai pedir a senha do Mac. Não aparece nada enquanto digita, e isso é normal.
 
 ### O menu
 
-A primeira tela pergunta **qual computador você vai configurar** (Windows ou Mac) e depois mostra só as opções daquele sistema:
+O kit abre direto no menu do sistema do computador: o comando do Windows (`irm`) mostra as opções do Windows, e o do Mac (`curl`), as do Mac.
 
 | Windows | Mac |
 |---|---|
@@ -36,8 +36,6 @@ A primeira tela pergunta **qual computador você vai configurar** (Windows ou Ma
 | Correção de erros | Correção de erros |
 | Desinstalar programas | Adicionar favoritos nos navegadores |
 | Adicionar favoritos nos navegadores | |
-
-Se você escolher o outro sistema (Mac num Windows, ou Windows num Mac), o kit mostra o comando para colar no outro computador.
 
 **Token no cabeçalho:** o topo da tela mostra se tem um token conectado, de que tipo (SafeNet eToken, Thales/Gemalto IDPrime, G+D StarSign, Watchdata, Feitian ePass) e se o driver dele está instalado. No Windows, mostra também o certificado e até quando ele vale, só dos certificados que estão **no token conectado agora**: o Windows guarda os certificados de todo token que já passou pela máquina, e esses ficam de fora. O tipo é reconhecido pelo nome que o aparelho USB informa. Para reconhecer outro modelo, acrescente uma linha em `$TiposToken` (`src/windows/01-configuracao.ps1`) ou `TIPOS_TOKEN` (`src/mac/01-configuracao.sh`).
 

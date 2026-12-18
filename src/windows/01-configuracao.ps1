@@ -21,7 +21,6 @@ $Empresa    = "CAAAL"
 $Repositorio = "kit-signer/kit"   # dono/repositorio no GitHub
 
 $UrlScript   = "https://raw.githubusercontent.com/$Repositorio/main/instalar.ps1"
-$UrlScriptMac = "https://raw.githubusercontent.com/$Repositorio/main/instalar.sh"
 $UrlArquivos = "https://github.com/$Repositorio/releases/download/instaladores"
 
 $PastaTI = "C:\ProgramData\TI"

@@ -21,7 +21,6 @@ EMPRESA="CAAAL"
 REPOSITORIO="kit-signer/kit"   # dono/repositorio no GitHub
 
 URL_SCRIPT="https://raw.githubusercontent.com/$REPOSITORIO/main/instalar.sh"
-URL_SCRIPT_WIN="https://raw.githubusercontent.com/$REPOSITORIO/main/instalar.ps1"
 URL_ARQUIVOS="https://github.com/$REPOSITORIO/releases/download/instaladores"
 
 # Pasta local para logs e downloads (sem espacos no caminho, de proposito)

@@ -21,7 +21,6 @@ EMPRESA="CAAAL"
 REPOSITORIO="kit-signer/kit"   # dono/repositorio no GitHub
 
 URL_SCRIPT="https://raw.githubusercontent.com/$REPOSITORIO/main/instalar.sh"
-URL_SCRIPT_WIN="https://raw.githubusercontent.com/$REPOSITORIO/main/instalar.ps1"
 URL_ARQUIVOS="https://github.com/$REPOSITORIO/releases/download/instaladores"
 
 # Pasta local para logs e downloads (sem espacos no caminho, de proposito)
@@ -614,34 +613,6 @@ instalar_com_log() {
   echo "Log salvo em: $log"
 }
 
-mostrar_comando_windows() {
-  echo
-  echo "${CIANO}   Este kit esta aberto num Mac. Para configurar um Windows, abra o${FIM}"
-  echo "${CIANO}   PowerShell como administrador (nao o CMD) no Windows e cole:${FIM}"
-  echo
-  echo "   irm $URL_SCRIPT_WIN | Out-String | iex"
-  echo
-}
-
-# Opcoes do Mac (so aparecem depois de escolher Mac na primeira tela)
-menu_mac() {
-  while true; do
-    cabecalho
-    echo "${CIANO}   MAC${FIM}"; echo
-    echo "   [1] Instalar programas"
-    echo "   [2] Correcao de erros"
-    echo "   [3] Adicionar favoritos nos navegadores"
-    echo "   [0] Voltar"; echo
-    case "$(ler_opcao 1 2 3 0)" in
-      1) instalar_com_log; pausar ;;
-      2) menu_correcoes ;;
-      3) menu_favoritos ;;
-      0) return ;;
-    esac
-  done
-}
-
-
 # ===================== FAVORITOS NOS NAVEGADORES =====================
 
 adicionar_favoritos_chrome() {
@@ -886,15 +857,18 @@ menu_correcoes() {
 
 # =========================== MENU ====================================
 
+# O kit abre direto neste menu: o comando do Mac (curl) so roda em Mac.
 while true; do
   cabecalho
-  echo "${CIANO}   Qual computador voce vai configurar?${FIM}"; echo
-  echo "   [1] Windows"
-  echo "   [2] Mac   (este computador)"
+  echo "${CIANO}   MAC${FIM}"; echo
+  echo "   [1] Instalar programas"
+  echo "   [2] Correcao de erros"
+  echo "   [3] Adicionar favoritos nos navegadores"
   echo "   [0] Sair"; echo
-  case "$(ler_opcao 1 2 0)" in
-    1) mostrar_comando_windows; pausar ;;
-    2) menu_mac ;;
+  case "$(ler_opcao 1 2 3 0)" in
+    1) instalar_com_log; pausar ;;
+    2) menu_correcoes ;;
+    3) menu_favoritos ;;
     0) echo; echo "${AMARELO}   Ate logo!${FIM}"; exit 0 ;;
   esac
 done
