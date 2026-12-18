@@ -82,14 +82,21 @@ instalar_arquivo() {
       installer -pkg "$arq" -target / && ok=0 ;;
     *.dmg)
       mnt="$(mktemp -d /tmp/ti-dmg.XXXX)"
-      if hdiutil attach "$arq" -nobrowse -noverify -noautoopen -mountpoint "$mnt" >/dev/null; then
+      # Os .dmg do SafeSign tem um contrato de licenca: o hdiutil pergunta "Y/N" antes de
+      # abrir. Como a saida fica escondida, parecia travado. O "yes" responde Y por nos.
+      if yes Y 2>/dev/null | PAGER=/bin/cat hdiutil attach "$arq" -nobrowse -noverify -noautoopen -mountpoint "$mnt" >/dev/null; then
         instalar_conteudo "$mnt" "$modo" && ok=0
         hdiutil detach "$mnt" -quiet || hdiutil detach "$mnt" -force -quiet
+      else
+        aviso "  Nao consegui abrir $(basename "$arq")."
       fi
       rmdir "$mnt" 2>/dev/null ;;
     *.zip)
       tmp="$(mktemp -d /tmp/ti-zip.XXXX)"
-      ditto -x -k "$arq" "$tmp"
+      if ! ditto -x -k "$arq" "$tmp" && ! unzip -qo "$arq" -d "$tmp"; then
+        aviso "  Nao consegui descompactar $(basename "$arq")."
+        rm -rf "$tmp"; return 1
+      fi
       # zip que tem um .dmg dentro
       dmg="$(find "$tmp" -maxdepth 3 -name '*.dmg' -not -path '*/__MACOSX/*' | head -1)"
       if [ -n "$dmg" ]; then instalar_arquivo "$dmg" "$modo" && ok=0
