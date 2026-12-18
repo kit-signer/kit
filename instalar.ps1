@@ -288,10 +288,21 @@ if ($ArquivoDoScript -and (Split-Path $ArquivoDoScript -Leaf) -eq "kit-ti.ps1") 
 
 # ============================ TELA ===================================
 
+# Touca de Natal em cima do "C" do logo: aparece sozinha de 1/dez a 6/jan
+function Mostrar-ToucaNatal([datetime]$hoje = (Get-Date)) {
+    if (-not ($hoje.Month -eq 12 -or ($hoje.Month -eq 1 -and $hoje.Day -le 6))) { return }
+    Write-Host "        ___" -ForegroundColor Red
+    Write-Host "      .'   '." -ForegroundColor Red
+    Write-Host "     /_____\ " -ForegroundColor Red -NoNewline
+    Write-Host "(_)" -ForegroundColor White
+    Write-Host "    (_______)" -ForegroundColor White
+}
+
 function Mostrar-Cabecalho {
     Clear-Host
     $Host.UI.RawUI.WindowTitle = "$Empresa - Kit de TI"
     Write-Host ""
+    Mostrar-ToucaNatal
     Write-Host "     ____    _        _        _      _     " -ForegroundColor DarkYellow
     Write-Host "    / ___|  / \      / \      / \    | |    " -ForegroundColor DarkYellow
     Write-Host "   | |     / _ \    / _ \    / _ \   | |    " -ForegroundColor DarkYellow

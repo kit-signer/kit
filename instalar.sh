@@ -143,10 +143,21 @@ perguntar() { local r; read -r -p "   $1" r < /dev/tty; echo "$r"; }
 
 # ============================ TELA ===================================
 
+# Touca de Natal em cima do "C" do logo: aparece sozinha de 1/dez a 6/jan
+touca_natal() {
+  local hoje="${1:-$(date +%m%d)}" branco=$'\033[97m'
+  [ "$((10#$hoje))" -ge 1201 ] || [ "$((10#$hoje))" -le 106 ] || return 0
+  echo "${VERMELHO}        ___${FIM}"
+  echo "${VERMELHO}      .'   '.${FIM}"
+  echo "${VERMELHO}     /_____\\ ${branco}(_)${FIM}"
+  echo "${branco}    (_______)${FIM}"
+}
+
 cabecalho() {
   clear
   printf '\033]0;%s - Kit de TI\007' "$EMPRESA"
   echo
+  touca_natal
   echo "${AMARELO}     ____    _        _        _      _     "
   echo "    / ___|  / \\      / \\      / \\    | |    "
   echo "   | |     / _ \\    / _ \\    / _ \\   | |    "
